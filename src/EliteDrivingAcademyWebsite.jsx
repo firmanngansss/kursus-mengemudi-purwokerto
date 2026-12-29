@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { CheckCircle2, Clock3, CreditCard, MapPin, MessageCircle, Phone, Quote, ShieldCheck, Star, Users, Wallet, ChevronRight } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -27,6 +27,7 @@ export default function EliteDrivingAcademyWebsite() {
     pickup: "",
     notes: "",
   });
+  const [errors, setErrors] = useState({});
 
   const waNumber = "6287734799346";
   const mapsUrl = "https://maps.app.goo.gl/j4EeCusHbb7MkGhg9";
@@ -110,7 +111,7 @@ export default function EliteDrivingAcademyWebsite() {
     },
   ];
 
-  const whatsappMessage = useMemo(() => {
+  const buildWhatsappUrl = () => {
     const text = `Halo Elite Driving Academy, saya ingin memesan kursus mengemudi.%0A%0A` +
       `Nama: ${encodeURIComponent(form.name || "-")}%0A` +
       `No. WhatsApp: ${encodeURIComponent(form.phone || "-")}%0A` +
@@ -124,9 +125,35 @@ export default function EliteDrivingAcademyWebsite() {
       `Mohon info langkah pembayaran dan konfirmasi jadwal. Terima kasih.`;
 
     return `https://wa.me/${waNumber}?text=${text}`;
-  }, [form]);
+  };
 
-  const onChange = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
+  const onChange = (key, value) => {
+    setForm((prev) => ({ ...prev, [key]: value }));
+    setErrors((prev) => ({ ...prev, [key]: undefined }));
+  };
+
+  const validate = () => {
+    const result = {};
+    if (!form.name.trim()) result.name = "Nama belum diisi.";
+    // Terima 08..., 628..., atau +628..., boleh pakai spasi atau tanda hubung.
+    if (!/^(\+?62|0)8\d{7,11}$/.test(form.phone.replace(/[\s().-]/g, ""))) {
+      result.phone = "Isi nomor WhatsApp yang benar, contoh: 081234567890.";
+    }
+    if (isMobilPribadi && !form.pickup.trim()) result.pickup = "Alamat jemput belum diisi.";
+    return result;
+  };
+
+  const handleOrder = () => {
+    const result = validate();
+    setErrors(result);
+    const firstInvalid = ["name", "phone", "pickup"].find((key) => result[key]);
+    if (firstInvalid) {
+      const ids = { name: "nama", phone: "telepon", pickup: "alamat" };
+      document.getElementById(ids[firstInvalid])?.focus();
+      return;
+    }
+    window.open(buildWhatsappUrl(), "_blank", "noopener,noreferrer");
+  };
 
   return (
     <div className="min-h-screen bg-[linear-gradient(180deg,#f6f0df_0%,#fbf8ef_45%,#f4efe1_100%)] text-slate-900">
@@ -459,11 +486,13 @@ export default function EliteDrivingAcademyWebsite() {
               <div className="grid gap-5 md:grid-cols-2">
                 <div className="md:col-span-2">
                   <label htmlFor="nama" className="mb-2 block text-sm font-semibold">Nama lengkap</label>
-                  <Input id="nama" name="nama" autoComplete="name" value={form.name} onChange={(e) => onChange("name", e.target.value)} placeholder="Nama lengkap kamu" className="h-12 rounded-2xl" />
+                  <Input id="nama" name="nama" autoComplete="name" value={form.name} onChange={(e) => onChange("name", e.target.value)} placeholder="Nama lengkap kamu" className="h-12 rounded-2xl" required aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "nama-error" : undefined} />
+                  {errors.name && <p id="nama-error" role="alert" className="mt-2 text-sm text-red-600">{errors.name}</p>}
                 </div>
                 <div>
                   <label htmlFor="telepon" className="mb-2 block text-sm font-semibold">Nomor WhatsApp</label>
-                  <Input id="telepon" name="telepon" type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={(e) => onChange("phone", e.target.value)} placeholder="08xxxxxxxxxx" className="h-12 rounded-2xl" />
+                  <Input id="telepon" name="telepon" type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={(e) => onChange("phone", e.target.value)} placeholder="08xxxxxxxxxx" className="h-12 rounded-2xl" required aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? "telepon-error" : undefined} />
+                  {errors.phone && <p id="telepon-error" role="alert" className="mt-2 text-sm text-red-600">{errors.phone}</p>}
                 </div>
                 <div>
                   <label htmlFor="paket-pilihan" className="mb-2 block text-sm font-semibold">Pilih paket</label>
@@ -497,7 +526,8 @@ export default function EliteDrivingAcademyWebsite() {
                 {isMobilPribadi ? (
                   <div className="md:col-span-2">
                     <label htmlFor="alamat" className="mb-2 block text-sm font-semibold">Alamat jemput</label>
-                    <Input id="alamat" name="alamat" autoComplete="street-address" value={form.pickup} onChange={(e) => onChange("pickup", e.target.value)} placeholder="Alamat lengkap, contoh: Sokaraja, Banyumas" className="h-12 rounded-2xl" />
+                    <Input id="alamat" name="alamat" autoComplete="street-address" value={form.pickup} onChange={(e) => onChange("pickup", e.target.value)} placeholder="Alamat lengkap, contoh: Sokaraja, Banyumas" className="h-12 rounded-2xl" required aria-invalid={Boolean(errors.pickup)} aria-describedby={errors.pickup ? "alamat-error" : undefined} />
+                    {errors.pickup && <p id="alamat-error" role="alert" className="mt-2 text-sm text-red-600">{errors.pickup}</p>}
                     <p className="mt-2 text-xs leading-5 text-slate-500">Khusus paket Mobil Pribadi (area Banyumas). Tulis alamat selengkap mungkin ya, biar admin gampang konfirmasi.</p>
                   </div>
                 ) : (
@@ -534,10 +564,8 @@ export default function EliteDrivingAcademyWebsite() {
                   <div className="flex items-center justify-between gap-3 rounded-2xl bg-white/10 p-3"><span>Transmisi</span><span className="font-semibold">{transmission}</span></div>
                   <div className="flex items-center justify-between gap-3 rounded-2xl bg-white/10 p-3"><span>{isMobilPribadi ? "Alamat jemput" : "Lokasi"}</span><span className="min-w-0 break-words text-right font-semibold">{isMobilPribadi ? form.pickup || "-" : "Tempat latihan (Maps)"}</span></div>
                 </div>
-                <Button asChild className="mt-6 w-full rounded-2xl bg-yellow-300 py-6 text-base font-bold text-slate-900 hover:bg-yellow-200">
-                  <a href={whatsappMessage} target="_blank" rel="noreferrer">
-                    Lanjut Pesan via WhatsApp <MessageCircle className="ml-2 h-4 w-4" />
-                  </a>
+                <Button type="button" onClick={handleOrder} className="mt-6 w-full rounded-2xl bg-yellow-300 py-6 text-base font-bold text-slate-900 hover:bg-yellow-200">
+                  Lanjut Pesan via WhatsApp <MessageCircle className="ml-2 h-4 w-4" />
                 </Button>
                 <p className="mt-4 text-sm leading-6 text-white/85">
                   Tombol ini bakal buka WhatsApp dengan pesan yang sudah terisi otomatis, tinggal kirim.
@@ -574,7 +602,7 @@ export default function EliteDrivingAcademyWebsite() {
               <div className="mt-1 text-sm text-white/70">Precision Driving School • Kursus Mengemudi Purwokerto</div>
             </div>
           </div>
-          <div className="text-sm text-white/70">© 2026 Elite Driving Academy. Belajar nyetir jadi lebih gampang.</div>
+          <div className="text-sm text-white/70">© {new Date().getFullYear()} Elite Driving Academy. Belajar nyetir jadi lebih gampang.</div>
         </div>
       </footer>
     </div>
