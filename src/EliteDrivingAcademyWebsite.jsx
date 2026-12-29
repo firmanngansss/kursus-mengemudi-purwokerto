@@ -75,23 +75,10 @@ export default function EliteDrivingAcademyWebsite() {
     "Weekday & weekend, bebas pilih",
   ];
 
-  const testimonials = [
-    {
-      name: "Nabila",
-      text: "Awalnya takut banget nyetir, tapi instruktur sabar dan ngajarnya enak dipahami. Sekarang sudah berani bawa mobil sendiri.",
-      role: "Paket Gold",
-    },
-    {
-      name: "Rizky",
-      text: "Jadwal fleksibel, admin cepat respon, dan materinya runtut. Tidak cuma praktik, tapi juga dikasih pemahaman situasi jalan.",
-      role: "Paket Premium",
-    },
-    {
-      name: "Dinda",
-      text: "Worth it. Cocok untuk pemula karena diajar dari nol sampai parkir dan putar balik. Tempat latihan juga nyaman.",
-      role: "Paket Basic",
-    },
-  ];
+  // Isi hanya dengan cerita asli dari peserta (sudah diizinkan untuk ditampilkan).
+  // Format: { name: "...", text: "...", role: "Paket ..." }
+  // Selama daftar ini kosong, bagian testimoni tidak ditampilkan.
+  const testimonials = [];
 
   const features = [
     {
@@ -354,32 +341,34 @@ export default function EliteDrivingAcademyWebsite() {
         </div>
       </section>
 
-      <section id="testimoni" className="mx-auto max-w-7xl px-6 py-16 md:px-10">
-        <div className="mb-10 text-center">
-          <div className="text-sm font-bold uppercase tracking-[0.25em] text-emerald-700">Testimoni</div>
-          <h2 className="mt-2 text-3xl font-black md:text-4xl">Cerita dari peserta</h2>
-          <p className="mx-auto mt-4 max-w-2xl text-slate-600 leading-8">
-            Cerita dari mereka yang dulunya deg-degan pegang setir, sekarang udah berani nyetir sendiri.
-          </p>
-        </div>
+      {testimonials.length > 0 && (
+        <section id="testimoni" className="mx-auto max-w-7xl px-6 py-16 md:px-10">
+          <div className="mb-10 text-center">
+            <div className="text-sm font-bold uppercase tracking-[0.25em] text-emerald-700">Testimoni</div>
+            <h2 className="mt-2 text-3xl font-black md:text-4xl">Cerita dari peserta</h2>
+            <p className="mx-auto mt-4 max-w-2xl text-slate-600 leading-8">
+              Cerita dari mereka yang dulunya deg-degan pegang setir, sekarang udah berani nyetir sendiri.
+            </p>
+          </div>
 
-        <div className="grid gap-6 md:grid-cols-3">
-          {testimonials.map((item, idx) => (
-            <motion.div key={item.name} initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.45, delay: idx * 0.08 }}>
-              <Card className="h-full rounded-[2rem] border border-white/80 bg-[linear-gradient(180deg,#ffffff_0%,#f8fcfa_100%)] shadow-xl shadow-emerald-900/5">
-                <CardContent className="p-6">
-                  <Quote className="h-8 w-8 text-emerald-700" />
-                  <p className="mt-4 text-slate-700 leading-8">“{item.text}”</p>
-                  <div className="mt-6 border-t pt-4">
-                    <div className="font-black">{item.name}</div>
-                    <div className="text-sm text-slate-500">{item.role}</div>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-          ))}
-        </div>
-      </section>
+          <div className="grid gap-6 md:grid-cols-3">
+            {testimonials.map((item, idx) => (
+              <motion.div key={item.name} initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.45, delay: idx * 0.08 }}>
+                <Card className="h-full rounded-[2rem] border border-white/80 bg-[linear-gradient(180deg,#ffffff_0%,#f8fcfa_100%)] shadow-xl shadow-emerald-900/5">
+                  <CardContent className="p-6">
+                    <Quote className="h-8 w-8 text-emerald-700" />
+                    <p className="mt-4 text-slate-700 leading-8">“{item.text}”</p>
+                    <div className="mt-6 border-t pt-4">
+                      <div className="font-black">{item.name}</div>
+                      <div className="text-sm text-slate-500">{item.role}</div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section id="lokasi" className="border-y border-emerald-900/10 bg-[linear-gradient(180deg,#ffffff_0%,#f6fbf8_100%)]">
         <div className="mx-auto grid max-w-7xl gap-8 px-6 py-16 md:px-10 lg:grid-cols-[0.9fr_1.1fr]">
